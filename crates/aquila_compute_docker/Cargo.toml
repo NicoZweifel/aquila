@@ -8,9 +8,8 @@ repository = "https://github.com/NicoZweifel/aquila"
 
 [dependencies]
 aquila_core = { path = "../aquila_core", version = "0.7.0" }
-bollard = "0.20.0"
+bollard = "0.21.1"
 futures = { workspace = true }
 uuid = { workspace = true }
-serde = { workspace = true }
 serde_json = { workspace = true }
 tar = "0.4"

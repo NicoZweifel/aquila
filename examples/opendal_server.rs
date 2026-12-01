@@ -26,9 +26,7 @@ async fn main() {
 
     builder = builder.root(&root_path);
 
-    let op = Operator::new(builder)
-        .expect("Failed to build OpenDAL operator")
-        .finish();
+    let op = Operator::new(builder).expect("Failed to build OpenDAL operator");
 
     // Providers & Services
     let storage = OpendalStorage::new(op);

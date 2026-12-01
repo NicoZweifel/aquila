@@ -503,7 +503,7 @@ impl ComputeBackend for AwsBatchBackend {
                         message: job.status_reason().map(|s| s.to_string()),
                         exit_code: job.container().and_then(|c| c.exit_code()),
                         outputs,
-                        timestamp: Some(chrono::Utc::now().to_rfc3339()),
+                        timestamp: Some(jiff::Timestamp::now().to_string()),
                     },
                 }
             }));
@@ -585,9 +585,10 @@ impl LogStreamState {
         }
 
         self.buffer.extend(events.iter().map(|e| {
-            let timestamp = e.timestamp().map(|ts| {
-                use chrono::TimeZone;
-                chrono::Utc.timestamp_millis_opt(ts).unwrap().to_rfc3339()
+            let timestamp = e.timestamp().and_then(|ts| {
+                jiff::Timestamp::from_millisecond(ts)
+                    .ok()
+                    .map(|t| t.to_string())
             });
 
             LogOutput {

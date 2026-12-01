@@ -67,7 +67,7 @@ pub struct JobStatus {
 impl JobStatus {
     pub fn pending() -> Self {
         Self {
-            timestamp: Some(chrono::Utc::now().to_rfc3339()),
+            timestamp: Some(jiff::Timestamp::now().to_string()),
             state: JobState::Pending,
             ..Default::default()
         }
@@ -75,7 +75,7 @@ impl JobStatus {
 
     pub fn running() -> Self {
         Self {
-            timestamp: Some(chrono::Utc::now().to_rfc3339()),
+            timestamp: Some(jiff::Timestamp::now().to_string()),
             state: JobState::Running,
             ..Default::default()
         }

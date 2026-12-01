@@ -44,9 +44,9 @@
 use aquila_client::AquilaClient;
 use aquila_core::prelude::*;
 
-use chrono::Utc;
 use clap::{Parser, Subcommand};
-use rand::Rng;
+use jiff::Timestamp;
+use rand::RngExt;
 use rand::distr::Alphanumeric;
 use walkdir::WalkDir;
 
@@ -305,7 +305,7 @@ async fn main() -> anyhow::Result<()> {
 
             let manifest = AssetManifest {
                 version: version.clone(),
-                published_at: Utc::now(),
+                published_at: Timestamp::now(),
                 published_by: whoami::username()?,
                 assets,
             };

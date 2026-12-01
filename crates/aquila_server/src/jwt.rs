@@ -50,13 +50,51 @@ impl JwtBackend for JwtService {
 }
 
 impl JwtService {
-    /// - `secret`: The secret used to for JWT tokens.
+    /// - `secret`: The secret used for JWT tokens.
     ///
     /// **NOTE:** This should be set to a secure value!
+    ///
+    /// # Panics
+    ///
+    /// Panics if `secret` is empty.
     pub fn new(secret: SecretString) -> Self {
-        Self {
-            encoding_key: EncodingKey::from_secret(secret.expose_secret().as_bytes()),
-            decoding_key: DecodingKey::from_secret(secret.expose_secret().as_bytes()),
-        }
+        Self::try_new(secret).expect("JWT secret must not be empty")
+    }
+
+    /// Creates a new [`JwtService`], returning an error if `secret` is empty.
+    pub fn try_new(secret: SecretString) -> Result<Self, AuthError> {
+        let bytes = secret.expose_secret().as_bytes();
+        let encoding_key = EncodingKey::from_secret(bytes)
+            .map_err(|e| AuthError::System(format!("Invalid JWT secret: {e}")))?;
+        let decoding_key = DecodingKey::from_secret(bytes)
+            .map_err(|e| AuthError::System(format!("Invalid JWT secret: {e}")))?;
+
+        Ok(Self {
+            encoding_key,
+            decoding_key,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn jwt_mint_and_verify_roundtrip() {
+        let svc = JwtService::try_new(SecretString::from("test-secret-key")).expect("valid key");
+        let token = svc
+            .mint("user-1".to_string(), vec!["read".to_string()], 3600)
+            .expect("mint token");
+
+        let user = svc.verify(&token).expect("verify token");
+        assert_eq!(user.id, "user-1");
+        assert_eq!(user.scopes, vec!["read".to_string()]);
+    }
+
+    #[test]
+    fn jwt_rejects_empty_secret() {
+        let err = JwtService::try_new(SecretString::from("")).err();
+        assert!(err.is_some());
     }
 }

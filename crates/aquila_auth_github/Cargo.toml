@@ -8,7 +8,7 @@ repository = "https://github.com/NicoZweifel/aquila"
 
 [dependencies]
 aquila_core = { path = "../aquila_core" ,version = "0.7.0" }
-reqwest = { workspace = true, features = ["json", "form", "rustls"]}
+reqwest = { workspace = true, features = ["form"] }
 serde = { workspace = true }
 sha2 = { workspace = true }
 hex = { workspace = true }

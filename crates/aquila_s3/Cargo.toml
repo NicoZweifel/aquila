@@ -8,12 +8,12 @@ repository = "https://github.com/NicoZweifel/aquila"
 
 [dependencies]
 aquila_core = { path = "../aquila_core" ,version = "0.7.0" }
-aws-sdk-s3 = "1.1"
-hyper = { version = "1.8" }
+aws-sdk-s3 = { workspace = true }
+hyper = { version = "1.13" }
 http-body-util = "0.1"
 bytes = { workspace = true }
-futures = {workspace = true}
-tracing = "0.1"
+futures = { workspace = true }
+tracing = { workspace = true }
 tokio = { workspace = true, features = ["rt", "sync"] }
-tokio-stream = "0.1.18"
+tokio-stream = "0.1.19"
 

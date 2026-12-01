@@ -240,6 +240,7 @@ impl ComputeBackend for DockerComputeBackend {
             }
             ContainerStateStatusEnum::PAUSED
             | ContainerStateStatusEnum::REMOVING
+            | ContainerStateStatusEnum::STOPPING
             | ContainerStateStatusEnum::EMPTY => JobState::Failed,
         };
 

@@ -9,10 +9,10 @@ repository = "https://github.com/NicoZweifel/aquila"
 [dependencies]
 aquila_client = { path = "../aquila_client",version = "0.7.0" }
 aquila_core = { path = "../aquila_core" ,version = "0.7.0" }
-bevy_asset = { version = "0.17" }
-bevy_ecs= { version = "0.17" }
-bevy_app ={version = "0.17"}
-bevy_reflect ={version = "0.17"}
+bevy_asset = { version = "0.20" }
+bevy_ecs = { version = "0.20" }
+bevy_app = { version = "0.20" }
+bevy_reflect = { version = "0.20" }
 futures-lite = "2.0"
-tokio = { version = "1.49", features = ["sync", "rt-multi-thread"] }
-tracing = "0.1"
+tokio = { workspace = true, features = ["net", "rt-multi-thread", "sync", "time"] }
+tracing = { workspace = true }

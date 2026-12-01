@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -10,7 +10,7 @@ pub struct AssetManifest {
     pub version: String,
 
     /// Standard UTC timestamp.
-    pub published_at: DateTime<Utc>,
+    pub published_at: Timestamp,
 
     /// Who triggered the build.
     pub published_by: String,
@@ -30,4 +30,30 @@ pub struct AssetInfo {
 
     /// Optional: Media Type
     pub mime_type: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn manifest_timestamp_rfc3339_roundtrip() {
+        let json = r#"{
+            "version": "v1.0",
+            "published_at": "2026-01-01T12:34:56.789Z",
+            "published_by": "ci",
+            "assets": {}
+        }"#;
+
+        let manifest: AssetManifest = serde_json::from_str(json).expect("deserialize RFC3339");
+        assert_eq!(
+            manifest.published_at.to_string(),
+            "2026-01-01T12:34:56.789Z"
+        );
+
+        let serialized = serde_json::to_string(&manifest).expect("serialize manifest");
+        let reparsed: AssetManifest =
+            serde_json::from_str(&serialized).expect("reparse serialized manifest");
+        assert_eq!(reparsed.published_at, manifest.published_at);
+    }
 }

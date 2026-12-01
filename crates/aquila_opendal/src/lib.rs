@@ -14,10 +14,9 @@
 //! # use aquila_opendal::OpendalStorage;
 //! # use opendal::{Operator, services::Gcs};
 //! # async fn run() {
-//! let mut builder = Gcs::default();
-//! builder.bucket("my-gcs-bucket");
+//! let builder = Gcs::default().bucket("my-gcs-bucket");
 //!
-//! let op = Operator::new(builder).unwrap().finish();
+//! let op = Operator::new(builder).unwrap();
 //! let storage = OpendalStorage::new(op);
 //! # }
 //! ```
