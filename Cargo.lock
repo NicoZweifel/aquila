@@ -363,6 +363,7 @@ dependencies = [
  "bytes",
  "futures",
  "opendal",
+ "tokio",
 ]
 
 [[package]]

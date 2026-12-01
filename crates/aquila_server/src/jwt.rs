@@ -81,20 +81,101 @@ mod tests {
     use super::*;
 
     #[test]
-    fn jwt_mint_and_verify_roundtrip() {
+    fn try_new_rejects_empty_secret() {
+        // Arrange
+        let secret = SecretString::from("");
+
+        // Act
+        let result = JwtService::try_new(secret);
+
+        // Assert
+        assert!(matches!(result, Err(AuthError::System(_))));
+    }
+
+    #[test]
+    #[should_panic(expected = "JWT secret must not be empty")]
+    fn new_panics_on_empty_secret() {
+        // Arrange
+        let secret = SecretString::from("");
+
+        // Act
+        let _ = JwtService::new(secret);
+    }
+
+    #[test]
+    fn verify_returns_user_for_minted_token() {
+        // Arrange
         let svc = JwtService::try_new(SecretString::from("test-secret-key")).expect("valid key");
         let token = svc
             .mint("user-1".to_string(), vec!["read".to_string()], 3600)
             .expect("mint token");
 
+        // Act
         let user = svc.verify(&token).expect("verify token");
+
+        // Assert
         assert_eq!(user.id, "user-1");
         assert_eq!(user.scopes, vec!["read".to_string()]);
     }
 
     #[test]
-    fn jwt_rejects_empty_secret() {
-        let err = JwtService::try_new(SecretString::from("")).err();
-        assert!(err.is_some());
+    fn verify_returns_missing_for_empty_token() {
+        // Arrange
+        let svc = JwtService::try_new(SecretString::from("test-secret-key")).expect("valid key");
+
+        // Act
+        let result = svc.verify("");
+
+        // Assert
+        assert!(matches!(result, Err(AuthError::Missing)));
+    }
+
+    #[test]
+    fn verify_returns_invalid_for_malformed_token() {
+        // Arrange
+        let svc = JwtService::try_new(SecretString::from("test-secret-key")).expect("valid key");
+
+        // Act
+        let result = svc.verify("not.a.jwt");
+
+        // Assert
+        assert!(matches!(result, Err(AuthError::Invalid)));
+    }
+
+    #[test]
+    fn verify_returns_invalid_for_wrong_secret() {
+        // Arrange
+        let issuer = JwtService::try_new(SecretString::from("secret-a")).expect("valid key");
+        let verifier = JwtService::try_new(SecretString::from("secret-b")).expect("valid key");
+        let token = issuer
+            .mint("user-1".to_string(), vec!["read".to_string()], 3600)
+            .expect("mint token");
+
+        // Act
+        let result = verifier.verify(&token);
+
+        // Assert
+        assert!(matches!(result, Err(AuthError::Invalid)));
+    }
+
+    #[test]
+    fn verify_returns_invalid_for_expired_token() {
+        // Arrange
+        let secret = "test-secret-key";
+        let svc = JwtService::try_new(SecretString::from(secret)).expect("valid key");
+        let encoding_key = EncodingKey::from_secret(secret.as_bytes()).expect("valid key");
+        let expired_claims = Claims {
+            sub: "user-1".to_string(),
+            exp: 1,
+            scopes: vec!["read".to_string()],
+        };
+        let expired_token =
+            encode(&Header::default(), &expired_claims, &encoding_key).expect("encode expired jwt");
+
+        // Act
+        let result = svc.verify(&expired_token);
+
+        // Assert
+        assert!(matches!(result, Err(AuthError::Invalid)));
     }
 }

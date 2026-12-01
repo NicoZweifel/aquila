@@ -96,3 +96,46 @@ pub struct LogOutput {
     pub timestamp: Option<String>,
     pub message: String,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pending_sets_pending_state() {
+        // Arrange & Act
+        let status = JobStatus::pending();
+
+        // Assert
+        assert_eq!(status.state, JobState::Pending);
+    }
+
+    #[test]
+    fn pending_sets_valid_rfc3339_timestamp() {
+        // Arrange & Act
+        let status = JobStatus::pending();
+
+        // Assert
+        let timestamp = status.timestamp.as_deref().expect("timestamp present");
+        assert!(timestamp.parse::<jiff::Timestamp>().is_ok());
+    }
+
+    #[test]
+    fn running_sets_running_state() {
+        // Arrange & Act
+        let status = JobStatus::running();
+
+        // Assert
+        assert_eq!(status.state, JobState::Running);
+    }
+
+    #[test]
+    fn running_sets_valid_rfc3339_timestamp() {
+        // Arrange & Act
+        let status = JobStatus::running();
+
+        // Assert
+        let timestamp = status.timestamp.as_deref().expect("timestamp present");
+        assert!(timestamp.parse::<jiff::Timestamp>().is_ok());
+    }
+}

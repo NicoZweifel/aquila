@@ -226,23 +226,7 @@ impl ComputeBackend for DockerComputeBackend {
         let state = inspect.state.unwrap_or_default();
         let status = state.status.unwrap_or(ContainerStateStatusEnum::EMPTY);
 
-        let job_state = match status {
-            ContainerStateStatusEnum::CREATED | ContainerStateStatusEnum::RESTARTING => {
-                JobState::Pending
-            }
-            ContainerStateStatusEnum::RUNNING => JobState::Running,
-            ContainerStateStatusEnum::EXITED | ContainerStateStatusEnum::DEAD => {
-                if state.exit_code == Some(0) {
-                    JobState::Succeeded
-                } else {
-                    JobState::Failed
-                }
-            }
-            ContainerStateStatusEnum::PAUSED
-            | ContainerStateStatusEnum::REMOVING
-            | ContainerStateStatusEnum::STOPPING
-            | ContainerStateStatusEnum::EMPTY => JobState::Failed,
-        };
+        let job_state = map_container_status(status, state.exit_code);
 
         let outputs = if job_state == JobState::Succeeded || job_state == JobState::Failed {
             self.fetch_outputs(id).await
@@ -318,5 +302,63 @@ impl ComputeBackend for DockerComputeBackend {
             .collect();
 
         Ok(results)
+    }
+}
+
+fn map_container_status(status: ContainerStateStatusEnum, exit_code: Option<i64>) -> JobState {
+    match status {
+        ContainerStateStatusEnum::CREATED | ContainerStateStatusEnum::RESTARTING => {
+            JobState::Pending
+        }
+        ContainerStateStatusEnum::RUNNING | ContainerStateStatusEnum::STOPPING => JobState::Running,
+        ContainerStateStatusEnum::EXITED | ContainerStateStatusEnum::DEAD => {
+            if exit_code == Some(0) {
+                JobState::Succeeded
+            } else {
+                JobState::Failed
+            }
+        }
+        ContainerStateStatusEnum::PAUSED
+        | ContainerStateStatusEnum::REMOVING
+        | ContainerStateStatusEnum::EMPTY => JobState::Failed,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    macro_rules! container_status_tests {
+        ($($name:ident: ($status:expr, $exit_code:expr) => $expected:expr),* $(,)?) => {
+            $(
+                #[test]
+                fn $name() {
+                    // Arrange
+                    let status = $status;
+                    let exit_code = $exit_code;
+
+                    // Act
+                    let job_state = map_container_status(status, exit_code);
+
+                    // Assert
+                    assert_eq!(job_state, $expected);
+                }
+            )*
+        };
+    }
+
+    container_status_tests! {
+        maps_created_to_pending: (ContainerStateStatusEnum::CREATED, None) => JobState::Pending,
+        maps_restarting_to_pending: (ContainerStateStatusEnum::RESTARTING, None) => JobState::Pending,
+        maps_running_to_running: (ContainerStateStatusEnum::RUNNING, None) => JobState::Running,
+        maps_stopping_to_running: (ContainerStateStatusEnum::STOPPING, None) => JobState::Running,
+        maps_exited_with_zero_exit_code_to_succeeded: (ContainerStateStatusEnum::EXITED, Some(0)) => JobState::Succeeded,
+        maps_exited_with_nonzero_exit_code_to_failed: (ContainerStateStatusEnum::EXITED, Some(1)) => JobState::Failed,
+        maps_exited_without_exit_code_to_failed: (ContainerStateStatusEnum::EXITED, None) => JobState::Failed,
+        maps_dead_with_zero_exit_code_to_succeeded: (ContainerStateStatusEnum::DEAD, Some(0)) => JobState::Succeeded,
+        maps_dead_with_nonzero_exit_code_to_failed: (ContainerStateStatusEnum::DEAD, Some(137)) => JobState::Failed,
+        maps_paused_to_failed: (ContainerStateStatusEnum::PAUSED, None) => JobState::Failed,
+        maps_removing_to_failed: (ContainerStateStatusEnum::REMOVING, None) => JobState::Failed,
+        maps_empty_to_failed: (ContainerStateStatusEnum::EMPTY, None) => JobState::Failed,
     }
 }
