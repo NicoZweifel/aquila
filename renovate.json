@@ -30,6 +30,11 @@
       "groupName": "bevy"
     },
     {
+      "description": "Wait 3 days before proposing GitHub Actions updates",
+      "matchManagers": ["github-actions"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
       "description": "Group non-major GitHub Actions updates",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch", "digest"],

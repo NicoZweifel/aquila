@@ -180,12 +180,12 @@ PR_TITLE="$1"
 RANGE="${2:-main..HEAD}"
 
 echo "Verifying PR title syntax with cocogitto..."
-if ! cog verify "$PR_TITLE"; then
+if ! cog verify -- "$PR_TITLE"; then
   echo "PR title is missing a valid Conventional Commit prefix. Attempting to infer prefix from commits in $RANGE..."
   if inferred_prefix=$(infer_prefix_from_range "$RANGE"); then
     NEW_TITLE=$(apply_prefix "$inferred_prefix" "$PR_TITLE")
     echo "Inferred PR title: $NEW_TITLE"
-    cog verify "$NEW_TITLE"
+    cog verify -- "$NEW_TITLE"
 
     if [[ -n "${PR_NUMBER:-}" ]] && [[ -n "${GITHUB_REPOSITORY:-}" ]]; then
       echo "Updating PR #$PR_NUMBER title on GitHub..."
