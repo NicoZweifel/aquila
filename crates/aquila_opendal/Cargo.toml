@@ -8,6 +8,9 @@ repository = "https://github.com/NicoZweifel/aquila"
 
 [dependencies]
 aquila_core = { path = "../aquila_core", version = "0.7.0" }
-opendal = { version = "0.55", features = ["services-s3", "services-fs", "services-gcs", "services-azblob"] }
+opendal = { version = "0.59", features = ["services-s3", "services-fs", "services-gcs", "services-azblob"] }
 bytes = { workspace = true }
 futures = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }

@@ -67,7 +67,7 @@ pub struct JobStatus {
 impl JobStatus {
     pub fn pending() -> Self {
         Self {
-            timestamp: Some(chrono::Utc::now().to_rfc3339()),
+            timestamp: Some(jiff::Timestamp::now().to_string()),
             state: JobState::Pending,
             ..Default::default()
         }
@@ -75,7 +75,7 @@ impl JobStatus {
 
     pub fn running() -> Self {
         Self {
-            timestamp: Some(chrono::Utc::now().to_rfc3339()),
+            timestamp: Some(jiff::Timestamp::now().to_string()),
             state: JobState::Running,
             ..Default::default()
         }
@@ -95,4 +95,47 @@ pub struct LogOutput {
     /// RFC3339 timestamp string ,e.g., "2026-01-01T01:00:00Z".
     pub timestamp: Option<String>,
     pub message: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pending_sets_pending_state() {
+        // Arrange & Act
+        let status = JobStatus::pending();
+
+        // Assert
+        assert_eq!(status.state, JobState::Pending);
+    }
+
+    #[test]
+    fn pending_sets_valid_rfc3339_timestamp() {
+        // Arrange & Act
+        let status = JobStatus::pending();
+
+        // Assert
+        let timestamp = status.timestamp.as_deref().expect("timestamp present");
+        assert!(timestamp.parse::<jiff::Timestamp>().is_ok());
+    }
+
+    #[test]
+    fn running_sets_running_state() {
+        // Arrange & Act
+        let status = JobStatus::running();
+
+        // Assert
+        assert_eq!(status.state, JobState::Running);
+    }
+
+    #[test]
+    fn running_sets_valid_rfc3339_timestamp() {
+        // Arrange & Act
+        let status = JobStatus::running();
+
+        // Assert
+        let timestamp = status.timestamp.as_deref().expect("timestamp present");
+        assert!(timestamp.parse::<jiff::Timestamp>().is_ok());
+    }
 }

@@ -35,7 +35,7 @@ Can be configured via flags or environment variables:
     ```
 * **Mint a long-lived token** (requires admin/write permissions):
     ```bash
-    aquila mint-token  "build_server" --duration 31536000
+    aquila mint "build_server" --duration 31536000
     ```
 * **Generate a JWT Secret** (for server setup):
     ```bash

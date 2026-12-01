@@ -15,20 +15,22 @@ the plugin:
 
 ```rust
 use bevy::prelude::*;
-use bevy_aquila::{AquilaPlugin, AquilaConfig};
+use bevy_aquila::{AquilaConfig, AquilaPlugin};
 
 App::new()
-    .add_plugins(AquilaPlugin::new(AquilaConfig {
+    .insert_resource(AquilaConfig {
         url: "http://localhost:3000".to_string(),
         version: "v1.0".to_string(),
         token: None,
-    }));
+    })
+    .add_plugins(AquilaPlugin);
 ```
 ### Compatibility
 
 | bevy | bevy_aquila |
 |---|---|
-| 0.17 | 0.6 |
+| 0.17 | 0.6 - 0.7 |
+| 0.20 | 0.8 |
 
 
 License: MIT OR Apache-2.0

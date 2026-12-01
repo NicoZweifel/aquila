@@ -1,4 +1,5 @@
 //! # 🦅 Aquila
+//! [![CI](https://github.com/NicoZweifel/aquila/actions/workflows/ci.yml/badge.svg)](https://github.com/NicoZweifel/aquila/actions/workflows/ci.yml)
 //! [![License](https://img.shields.io/badge/license-MIT%2FApache-blue.svg)](https://github.com/NicoZweifel/aquila?tab=readme-ov-file#license)
 //! [![Crates.io](https://img.shields.io/crates/v/aquila.svg)](https://crates.io/crates/aquila)
 //! [![Downloads](https://img.shields.io/crates/d/aquila.svg)](https://crates.io/crates/aquila)
@@ -57,6 +58,13 @@
 //! | [`aquila_s3`](./crates/aquila_s3) | AWS S3 storage backend using the official AWS SDK.                                                        |
 //! | [`aquila_opendal`](./crates/aquila_opendal) | Backend for [Apache OpenDAL](https://opendal.apache.org/), supporting AWS S3, GCS, Azure and more. |
 //!
+//! ### Compute Backends
+//!
+//! | Crate | Description |
+//! |-------|-------------|
+//! | [`aquila_compute_docker`](./crates/aquila_compute_docker) | Local Docker compute backend for running containerized jobs via `bollard`. |
+//! | [`aquila_compute_aws`](./crates/aquila_compute_aws) | AWS Batch compute backend with CloudWatch Logs streaming. |
+//!
 //! ### Authentication
 //!
 //! | Crate | Description |
@@ -69,10 +77,12 @@
 //! | Feature | Description |
 //! |---------|-------------|
 //! | **`server`** | Includes the Axum-based server implementation (`aquila_server`). |
-//! | **`client`** | Includes the HTTP client (`aquila_client`) for tooling. |
+//! | **`client`** | Includes the HTTP/WebSocket client (`aquila_client`) for tooling. |
 //! | **`fs`** | Storage backend for the local filesystem (`aquila_fs`). |
 //! | **`s3`** | Storage backend for AWS S3 (`aquila_s3`). |
 //! | **`opendal`** | Storage backend for OpenDAL (`aquila_opendal`). |
+//! | **`docker`** | Compute backend for local Docker (`aquila_compute_docker`). |
+//! | **`aws`** | Compute backend for AWS Batch (`aquila_compute_aws`). |
 //! | **`github_auth`** | GitHub OAuth2 provider (`aquila_auth_github`). |
 //! | **`mock_auth`** | Development authentication provider (`aquila_auth_mock`). |
 //!
@@ -88,7 +98,7 @@
 //!
 //! Simple client (will publish v1.0 manifest and test.png)
 //! ```sh
-//! cargo run --examples simple_client --features "client"
+//! cargo run --example simple_client --features "client"
 //! ```
 //!
 //! ### Bevy
@@ -103,7 +113,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! aquila = { version = "0.6", features = ["server", "fs", "mock_auth"] }
+//! aquila = { version = "0.8", features = ["server", "fs", "mock_auth"] }
 //! ```
 //!
 //! ```rust,no_run
@@ -111,12 +121,16 @@
 //!
 //! #[tokio::main]
 //! async fn main() {
-//!     let storage = FileSystemStorage::new("./assets");
-//!     let auth = AllowAllAuth;
-//!
+//!     let services = CoreServices {
+//!         storage: FileSystemStorage::new("./assets"),
+//!         auth: AllowAllAuth,
+//!         jwt: NoJwtBackend,
+//!         compute: NoComputeBackend,
+//!         permissions: NoPermissionService,
+//!     };
 //!
 //!     // Build
-//!     let app = AquilaServer::default().build(storage, auth);
+//!     let app = AquilaServer::default().build(services);
 //!
 //!     // Serve
 //!     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
@@ -182,7 +196,7 @@
 //!
 //! ```sh
 //! aquila generate-secret
-//! set AQUILA_SECRET=...
+//! export AQUILA_JWT_SECRET=...
 //! ```
 //!
 //! Create a [GitHub OAuth app](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app)
@@ -217,7 +231,7 @@
 //! You should have full access now! To mint a read-only public token:
 //!
 //! ```sh
-//! aquila mint-token  "release-build-v1.0"
+//! aquila mint "release-build-v1.0"
 //! ```
 //!
 //! To publish all assets and a manifest:
@@ -287,7 +301,7 @@
 //! Dual-licensed:
 //!
 //! - MIT License ([LICENSE-MIT](LICENSE-MIT) or [http://opensource.org/licenses/MIT](http://opensource.org/licenses/MIT))
-//! - Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or [http://www.apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0))
+//! - Apache License, Version 2.0 ([LICENSE-Apache-2.0](LICENSE-Apache-2.0) or [http://www.apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0))
 
 pub use aquila_core::*;
 

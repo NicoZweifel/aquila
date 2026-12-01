@@ -33,7 +33,7 @@ async fn main() -> anyhow::Result<()> {
     let version = "v1.0";
     let manifest = AssetManifest {
         version: version.to_string(),
-        published_at: chrono::Utc::now(),
+        published_at: jiff::Timestamp::now(),
         published_by: "simple_client_example".to_string(),
         assets,
     };

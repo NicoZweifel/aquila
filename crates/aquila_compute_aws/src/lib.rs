@@ -503,7 +503,7 @@ impl ComputeBackend for AwsBatchBackend {
                         message: job.status_reason().map(|s| s.to_string()),
                         exit_code: job.container().and_then(|c| c.exit_code()),
                         outputs,
-                        timestamp: Some(chrono::Utc::now().to_rfc3339()),
+                        timestamp: Some(jiff::Timestamp::now().to_string()),
                     },
                 }
             }));
@@ -585,10 +585,7 @@ impl LogStreamState {
         }
 
         self.buffer.extend(events.iter().map(|e| {
-            let timestamp = e.timestamp().map(|ts| {
-                use chrono::TimeZone;
-                chrono::Utc.timestamp_millis_opt(ts).unwrap().to_rfc3339()
-            });
+            let timestamp = format_event_timestamp(e.timestamp());
 
             LogOutput {
                 source: LogSource::Stdout,
@@ -606,6 +603,14 @@ impl LogStreamState {
     }
 }
 
+fn format_event_timestamp(millis: Option<i64>) -> Option<String> {
+    millis.and_then(|ts| {
+        jiff::Timestamp::from_millisecond(ts)
+            .ok()
+            .map(|t| t.to_string())
+    })
+}
+
 fn should_retry(err: &SdkError<GetLogEventsError>) -> bool {
     match err {
         SdkError::DispatchFailure(_) | SdkError::TimeoutError(_) => true,
@@ -616,5 +621,46 @@ fn should_retry(err: &SdkError<GetLogEventsError>) -> bool {
             _ => context.raw().status().is_server_error(),
         },
         _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn formats_valid_millisecond_timestamp_as_rfc3339() {
+        // Arrange
+        let millis = Some(1_767_270_896_789);
+
+        // Act
+        let formatted = format_event_timestamp(millis);
+
+        // Assert
+        assert_eq!(formatted.as_deref(), Some("2026-01-01T12:34:56.789Z"));
+    }
+
+    #[test]
+    fn returns_none_for_missing_event_timestamp() {
+        // Arrange
+        let millis = None;
+
+        // Act
+        let formatted = format_event_timestamp(millis);
+
+        // Assert
+        assert_eq!(formatted, None);
+    }
+
+    #[test]
+    fn returns_none_for_out_of_range_millisecond_timestamp() {
+        // Arrange
+        let millis = Some(i64::MAX);
+
+        // Act
+        let formatted = format_event_timestamp(millis);
+
+        // Assert
+        assert_eq!(formatted, None);
     }
 }

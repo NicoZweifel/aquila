@@ -15,20 +15,22 @@
 //!
 //! ```no_run
 //! use bevy::prelude::*;
-//! use bevy_aquila::{AquilaPlugin, AquilaConfig};
+//! use bevy_aquila::{AquilaConfig, AquilaPlugin};
 //!
 //! App::new()
-//!     .add_plugins(AquilaPlugin::new(AquilaConfig {
+//!     .insert_resource(AquilaConfig {
 //!         url: "http://localhost:3000".to_string(),
 //!         version: "v1.0".to_string(),
 //!         token: None,
-//!     }));
+//!     })
+//!     .add_plugins(AquilaPlugin);
 //! ```
 //! ## Compatibility
 //!
 //! | bevy | bevy_aquila |
 //! |---|---|
-//! | 0.17 | 0.6 |
+//! | 0.17 | 0.6 - 0.7 |
+//! | 0.20 | 0.8 |
 //!
 
 use aquila_client::{AquilaClient, AquilaClientError};
@@ -79,8 +81,7 @@ impl Plugin for AquilaPlugin {
 
         app.register_asset_source(
             AssetSourceId::Name("aquila".into()),
-            AssetSourceBuilder::default()
-                .with_reader(move || Box::new(AquilaAssetReader::new(cfg.clone()))),
+            AssetSourceBuilder::new(move || Box::new(AquilaAssetReader::new(cfg.clone()))),
         );
     }
 }
@@ -187,5 +188,37 @@ impl AssetReader for AquilaAssetReader {
 
     async fn is_directory<'a>(&'a self, _path: &'a Path) -> Result<bool, AssetReaderError> {
         Ok(false)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy_asset::io::AssetSourceBuilders;
+
+    #[test]
+    fn plugin_registers_aquila_asset_source() {
+        // Arrange
+        let mut app = App::new();
+        app.insert_resource(AquilaConfig::default());
+
+        // Act
+        app.add_plugins(AquilaPlugin);
+
+        // Assert
+        let mut builders = app.world_mut().resource_mut::<AssetSourceBuilders>();
+        builders.init_default_source("assets", None);
+        let sources = builders.build_sources(false, false);
+        assert!(sources.get(AssetSourceId::Name("aquila".into())).is_ok());
+    }
+
+    #[test]
+    #[should_panic(expected = "AquilaConfig must be inserted before adding AquilaPlugin")]
+    fn plugin_panics_when_config_missing() {
+        // Arrange
+        let mut app = App::new();
+
+        // Act
+        app.add_plugins(AquilaPlugin);
     }
 }

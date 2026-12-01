@@ -14,10 +14,9 @@
 //! # use aquila_opendal::OpendalStorage;
 //! # use opendal::{Operator, services::Gcs};
 //! # async fn run() {
-//! let mut builder = Gcs::default();
-//! builder.bucket("my-gcs-bucket");
+//! let builder = Gcs::default().bucket("my-gcs-bucket");
 //!
-//! let op = Operator::new(builder).unwrap().finish();
+//! let op = Operator::new(builder).unwrap();
 //! let storage = OpendalStorage::new(op);
 //! # }
 //! ```
@@ -139,5 +138,105 @@ impl StorageBackend for OpendalStorage {
             .delete(&path)
             .await
             .map_err(|e| StorageError::System(e.to_string()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use opendal::services::Fs;
+    use std::path::PathBuf;
+
+    struct TempDir(PathBuf);
+
+    impl TempDir {
+        fn new(name: &str) -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "aquila_opendal_test_{}_{}",
+                std::process::id(),
+                name
+            ));
+            let _ = std::fs::remove_dir_all(&path);
+            std::fs::create_dir_all(&path).expect("create temp dir");
+            Self(path)
+        }
+
+        fn storage(&self) -> OpendalStorage {
+            let builder = Fs::default().root(&self.0.to_string_lossy());
+            let op = Operator::new(builder).expect("build OpenDAL Fs operator");
+            OpendalStorage::new(op)
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[tokio::test]
+    async fn write_blob_stores_new_blob_and_returns_true() {
+        // Arrange
+        let dir = TempDir::new("write_new");
+        let storage = dir.storage();
+
+        // Act
+        let created = storage
+            .write_blob("blob_a", Bytes::from_static(b"hello"))
+            .await
+            .expect("write blob");
+
+        // Assert
+        assert!(created);
+    }
+
+    #[tokio::test]
+    async fn write_blob_returns_false_when_blob_already_exists() {
+        // Arrange
+        let dir = TempDir::new("write_existing");
+        let storage = dir.storage();
+        storage
+            .write_blob("blob_b", Bytes::from_static(b"hello"))
+            .await
+            .expect("seed blob");
+
+        // Act
+        let created = storage
+            .write_blob("blob_b", Bytes::from_static(b"hello"))
+            .await
+            .expect("write duplicate blob");
+
+        // Assert
+        assert!(!created);
+    }
+
+    #[tokio::test]
+    async fn read_file_returns_written_blob_contents() {
+        // Arrange
+        let dir = TempDir::new("read_existing");
+        let storage = dir.storage();
+        storage
+            .write_blob("blob_c", Bytes::from_static(b"payload"))
+            .await
+            .expect("seed blob");
+
+        // Act
+        let data = storage.read_file("blob_c").await.expect("read blob");
+
+        // Assert
+        assert_eq!(data, Bytes::from_static(b"payload"));
+    }
+
+    #[tokio::test]
+    async fn read_file_returns_not_found_for_missing_path() {
+        // Arrange
+        let dir = TempDir::new("read_missing");
+        let storage = dir.storage();
+
+        // Act
+        let result = storage.read_file("does_not_exist").await;
+
+        // Assert
+        assert!(matches!(result, Err(StorageError::NotFound(_))));
     }
 }
