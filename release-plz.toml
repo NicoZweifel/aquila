@@ -1,0 +1,96 @@
+[workspace]
+# Renovate manages external dependency updates in Cargo.lock
+dependencies_update = false
+pr_labels = ["release"]
+semver_check = true
+publish_timeout = "10m"
+
+# Keep per-crate git tags (matching existing <crate>-v0.7.0 tags),
+# but publish a single unified GitHub Release and root CHANGELOG.md via `aquila`.
+git_tag_enable = true
+git_release_enable = false
+changelog_update = false
+
+[changelog]
+protect_breaking_commits = true
+commit_parsers = [
+  { message = "^chore\\(deps.*\\)", skip = true },
+  { message = "^chore\\(release\\)", skip = true },
+  { message = "^feat", group = "added" },
+  { message = "^changed", group = "changed" },
+  { message = "^deprecated", group = "deprecated" },
+  { message = "^removed", group = "removed" },
+  { message = "^fix", group = "fixed" },
+  { message = "^perf", group = "performance" },
+  { message = "^security", group = "security" },
+  { message = ".*", group = "other" },
+]
+
+[[package]]
+name = "aquila"
+version_group = "aquila"
+git_tag_name = "v{{ version }}"
+git_release_enable = true
+changelog_update = true
+changelog_include = [
+  "aquila_core",
+  "aquila_server",
+  "aquila_client",
+  "aquila_cli",
+  "aquila_fs",
+  "aquila_s3",
+  "aquila_opendal",
+  "aquila_auth_github",
+  "aquila_auth_mock",
+  "aquila_compute_aws",
+  "aquila_compute_docker",
+  "bevy_aquila",
+]
+
+[[package]]
+name = "aquila_core"
+version_group = "aquila"
+
+[[package]]
+name = "aquila_server"
+version_group = "aquila"
+
+[[package]]
+name = "aquila_client"
+version_group = "aquila"
+
+[[package]]
+name = "aquila_cli"
+version_group = "aquila"
+
+[[package]]
+name = "aquila_fs"
+version_group = "aquila"
+
+[[package]]
+name = "aquila_s3"
+version_group = "aquila"
+
+[[package]]
+name = "aquila_opendal"
+version_group = "aquila"
+
+[[package]]
+name = "aquila_auth_github"
+version_group = "aquila"
+
+[[package]]
+name = "aquila_auth_mock"
+version_group = "aquila"
+
+[[package]]
+name = "aquila_compute_aws"
+version_group = "aquila"
+
+[[package]]
+name = "aquila_compute_docker"
+version_group = "aquila"
+
+[[package]]
+name = "bevy_aquila"
+version_group = "aquila"
