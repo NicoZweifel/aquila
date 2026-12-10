@@ -1,0 +1,55 @@
+[config]
+skip_core_tasks = true
+
+[tasks.fmt]
+workspace = false
+description = "Format all Rust files"
+command = "cargo"
+args = ["fmt", "--all", "${@}"]
+
+[tasks.fmt-check]
+workspace = false
+description = "Check Rust formatting"
+command = "cargo"
+args = ["fmt", "--all", "--", "--check", "${@}"]
+
+[tasks.lint]
+workspace = false
+description = "Run Clippy lints"
+command = "cargo"
+args = ["clippy", "--workspace", "--all-features", "--lib", "--bins", "--locked", "${@}"]
+
+[tasks.docs]
+workspace = false
+description = "Build workspace documentation"
+command = "cargo"
+args = ["doc", "--workspace", "--all-features", "--no-deps", "--locked", "${@}"]
+
+[tasks.examples]
+workspace = false
+description = "Check workspace examples"
+command = "cargo"
+args = ["check", "--workspace", "--all-features", "--examples", "--locked", "${@}"]
+
+[tasks.test]
+workspace = false
+description = "Run tests with cargo-nextest"
+install_crate = { crate_name = "cargo-nextest", binary = "cargo-nextest", test_arg = "--version" }
+command = "cargo"
+args = [
+  "nextest",
+  "run",
+  "--workspace",
+  "--all-features",
+  "--lib",
+  "--bins",
+  "--tests",
+  "--locked",
+  "--no-tests=pass",
+  "${@}",
+]
+
+[tasks.ci]
+workspace = false
+description = "Run the full CI suite locally"
+dependencies = ["fmt-check", "lint", "docs", "examples", "test"]

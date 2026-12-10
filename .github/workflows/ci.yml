@@ -91,8 +91,14 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
+      - &install-make
+        name: Install cargo-make
+        uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f # v2.90.18
+        with:
+          tool: cargo-make
+
       - name: Run clippy
-        run: cargo clippy --workspace --all-features --lib --bins --locked
+        run: cargo make lint
 
   docs:
     name: Build Docs
@@ -108,12 +114,28 @@ jobs:
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
 
       - *cache
+      - *install-make
 
       - name: Build documentation
-        run: cargo doc --workspace --all-features --no-deps --locked
+        run: cargo make docs
+
+  examples:
+    name: Check Examples
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *toolchain
+      - *cache
+      - *install-make
+
+      - name: Check examples
+        run: cargo make examples
 
   test:
-    name: Check examples & test
+    name: Test
     needs: changes
     if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
@@ -123,15 +145,17 @@ jobs:
       - *toolchain
       - *cache
 
-      - name: Check examples
-        run: cargo check --workspace --all-features --examples --locked
+      - name: Install cargo-make & cargo-nextest
+        uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f # v2.90.18
+        with:
+          tool: cargo-make,nextest
 
       - name: Run tests
-        run: cargo test --workspace --all-features --lib --bins --tests --locked
+        run: cargo make test --profile ci
 
   ci:
     name: CI
-    needs: [changes, fmt, clippy, docs, test]
+    needs: [changes, fmt, clippy, docs, examples, test]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -145,4 +169,5 @@ jobs:
           "fmt=${{ needs.fmt.result }}"
           "clippy=${{ needs.clippy.result }}"
           "docs=${{ needs.docs.result }}"
+          "examples=${{ needs.examples.result }}"
           "test=${{ needs.test.result }}"
