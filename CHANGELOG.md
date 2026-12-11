@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1](https://github.com/NicoZweifel/aquila/compare/v0.8.0...v0.8.1) - 2026-12-11
+
+### Other
+
+- *(ci)* adopt cargo-make, nextest, and split examples/test jobs ([#12](https://github.com/NicoZweifel/aquila/pull/12))
+
 ## [0.8.0](https://github.com/NicoZweifel/aquila/compare/v0.7.0...v0.8.0) - 2026-12-01
 
 ### Added
