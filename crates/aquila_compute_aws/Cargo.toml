@@ -1,6 +1,6 @@
 [package]
 name = "aquila_compute_aws"
-version = "0.8.0"
+version = "0.8.1"
 edition = "2024"
 description = "AWS Batch compute backend for the aquila server"
 license = "MIT OR Apache-2.0"
@@ -9,7 +9,7 @@ repository = "https://github.com/NicoZweifel/aquila"
 [dependencies]
 aws-sdk-batch = { version = "1.142", default-features = false, features = ["default-https-client", "rt-tokio"] }
 aws-sdk-cloudwatchlogs = { version = "1.167", default-features = false, features = ["default-https-client", "rt-tokio"] }
-aquila_core = { path = "../aquila_core", version = "0.8.0" }
+aquila_core = { path = "../aquila_core", version = "0.8.1" }
 aws-config = { workspace = true }
 futures = { workspace = true }
 tokio = { workspace = true, features = ["time"] }
