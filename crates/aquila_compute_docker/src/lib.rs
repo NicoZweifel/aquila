@@ -191,7 +191,9 @@ impl ComputeBackend for DockerComputeBackend {
         self.client
             .stop_container(id, None::<StopContainerOptions>)
             .await
-            .map_err(|e| ComputeError::InvalidRequest(e.to_string()))
+            .map_err(|e| ComputeError::InvalidRequest(e.to_string()))?;
+
+        Ok(())
     }
 
     async fn get_logs(&self, id: &str) -> Result<String, ComputeError> {
@@ -311,7 +313,9 @@ fn map_container_status(status: ContainerStateStatusEnum, exit_code: Option<i64>
             JobState::Pending
         }
         ContainerStateStatusEnum::RUNNING | ContainerStateStatusEnum::STOPPING => JobState::Running,
-        ContainerStateStatusEnum::EXITED | ContainerStateStatusEnum::DEAD => {
+        ContainerStateStatusEnum::EXITED
+        | ContainerStateStatusEnum::DEAD
+        | ContainerStateStatusEnum::STOPPED => {
             if exit_code == Some(0) {
                 JobState::Succeeded
             } else {
@@ -357,6 +361,9 @@ mod tests {
         maps_exited_without_exit_code_to_failed: (ContainerStateStatusEnum::EXITED, None) => JobState::Failed,
         maps_dead_with_zero_exit_code_to_succeeded: (ContainerStateStatusEnum::DEAD, Some(0)) => JobState::Succeeded,
         maps_dead_with_nonzero_exit_code_to_failed: (ContainerStateStatusEnum::DEAD, Some(137)) => JobState::Failed,
+        maps_stopped_with_zero_exit_code_to_succeeded: (ContainerStateStatusEnum::STOPPED, Some(0)) => JobState::Succeeded,
+        maps_stopped_with_nonzero_exit_code_to_failed: (ContainerStateStatusEnum::STOPPED, Some(1)) => JobState::Failed,
+        maps_stopped_without_exit_code_to_failed: (ContainerStateStatusEnum::STOPPED, None) => JobState::Failed,
         maps_paused_to_failed: (ContainerStateStatusEnum::PAUSED, None) => JobState::Failed,
         maps_removing_to_failed: (ContainerStateStatusEnum::REMOVING, None) => JobState::Failed,
         maps_empty_to_failed: (ContainerStateStatusEnum::EMPTY, None) => JobState::Failed,
