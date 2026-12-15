@@ -62,7 +62,7 @@ axum = { workspace = true }
 tokio = { workspace = true, features = ["fs", "macros", "net", "rt-multi-thread"] }
 jiff = { workspace = true }
 anyhow = { workspace = true }
-opendal = { version = "0.59" }
+opendal = { version = "0.60" }
 tracing-subscriber = "0.3"
 aws-config = { workspace = true }
 aws-sdk-s3 = { workspace = true }
