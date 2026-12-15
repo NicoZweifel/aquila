@@ -284,7 +284,7 @@ dependencies = [
  "rand 0.10.5",
  "serde_json",
  "tokio",
- "walkdir 3.1.1",
+ "walkdir 3.1.0",
  "whoami",
 ]
 
@@ -7767,9 +7767,9 @@ dependencies = [
 
 [[package]]
 name = "walkdir"
-version = "3.1.1"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d99cfc326f8bdfc7d9b8db9c2f02873a493eb56853f75a568893b4a9eaa843c2"
+checksum = "6897e18abc193f58aec41069822e567ed64bd0a906f9fcf8165cc6e64c0f4ed7"
 dependencies = [
  "cc",
  "libc",
