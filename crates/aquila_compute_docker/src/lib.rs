@@ -54,22 +54,20 @@ impl DockerComputeBackend {
         let mut archive = tar::Archive::new(&tar_buffer[..]);
 
         if let Ok(entries) = archive.entries() {
-            for entry in entries {
-                if let Ok(mut file) = entry {
-                    let is_output_file = file
-                        .path()
-                        .map(|p| p.to_string_lossy().ends_with("output.json"))
-                        .unwrap_or(false);
+            for mut file in entries.flatten() {
+                let is_output_file = file
+                    .path()
+                    .map(|p| p.to_string_lossy().ends_with("output.json"))
+                    .unwrap_or(false);
 
-                    if is_output_file {
-                        let mut json_str = String::new();
-                        if std::io::Read::read_to_string(&mut file, &mut json_str).is_ok() {
-                            if let Ok(parsed) = serde_json::from_str(&json_str) {
-                                map = parsed;
-                            }
-                        }
-                        break;
+                if is_output_file {
+                    let mut json_str = String::new();
+                    if std::io::Read::read_to_string(&mut file, &mut json_str).is_ok()
+                        && let Ok(parsed) = serde_json::from_str(&json_str)
+                    {
+                        map = parsed;
                     }
+                    break;
                 }
             }
         }

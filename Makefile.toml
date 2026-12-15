@@ -17,19 +17,41 @@ args = ["fmt", "--all", "--", "--check", "${@}"]
 workspace = false
 description = "Run Clippy lints"
 command = "cargo"
-args = ["clippy", "--workspace", "--all-features", "--lib", "--bins", "--locked", "${@}"]
+args = [
+  "clippy",
+  "--workspace",
+  "--all-features",
+  "--lib",
+  "--bins",
+  "--locked",
+  "${@}",
+  "--",
+  "-D",
+  "warnings",
+]
 
 [tasks.docs]
 workspace = false
 description = "Build workspace documentation"
+env = { RUSTDOCFLAGS = "-D warnings" }
 command = "cargo"
-args = ["doc", "--workspace", "--all-features", "--no-deps", "--locked", "${@}"]
+args = ["doc", "--workspace", "--all-features", "--no-deps", "--lib", "--locked", "${@}"]
 
 [tasks.examples]
 workspace = false
 description = "Check workspace examples"
 command = "cargo"
-args = ["check", "--workspace", "--all-features", "--examples", "--locked", "${@}"]
+args = [
+  "clippy",
+  "--workspace",
+  "--all-features",
+  "--examples",
+  "--locked",
+  "${@}",
+  "--",
+  "-D",
+  "warnings",
+]
 
 [tasks.test]
 workspace = false

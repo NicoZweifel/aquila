@@ -34,12 +34,9 @@ where
         let token_from_cookie = parts.headers.get("Cookie").and_then(|cookie_header| {
             cookie_header.to_str().ok().and_then(|cookie_str| {
                 cookie_str.split(';').find_map(|pair| {
-                    let pair = pair.trim();
-                    if pair.starts_with("aquila_token=") {
-                        Some(pair["aquila_token=".len()..].trim().to_string())
-                    } else {
-                        None
-                    }
+                    pair.trim()
+                        .strip_prefix("aquila_token=")
+                        .map(|token| token.trim().to_string())
                 })
             })
         });
