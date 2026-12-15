@@ -5,7 +5,7 @@
 //!
 //! A storage backend powered by [AWS S3](https://aws.amazon.com/s3/).
 //!
-//! Uses the official [`aws-sdk-s3`] to store assets in an S3 bucket. It supports
+//! Uses the official [`aws_sdk_s3`] to store assets in an S3 bucket. It supports
 //! prefixes for organizing data within shared buckets and **Presigned URLs** for
 //! downloads via S3/CDN directly.
 //!

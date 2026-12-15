@@ -563,7 +563,7 @@ impl LogStreamState {
     async fn fetch_log_events(
         &mut self,
         stream_name: &str,
-    ) -> Result<bool, SdkError<GetLogEventsError>> {
+    ) -> Result<bool, Box<SdkError<GetLogEventsError>>> {
         let mut req = self
             .logs
             .get_log_events()
@@ -575,7 +575,7 @@ impl LogStreamState {
             req = req.next_token(token);
         }
 
-        let out = req.send().await?;
+        let out = req.send().await.map_err(Box::new)?;
 
         let next = out.next_forward_token;
         let events = out.events.unwrap_or_default();

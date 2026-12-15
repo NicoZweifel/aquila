@@ -1,19 +1,19 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-/// A request to run a new compute job on the server's [`ComputeBackend`].
+/// A request to run a new compute job on the server's [`ComputeBackend`](crate::traits::ComputeBackend).
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct JobRequest {
     /// The image to use for the job. If [`None`], the default image will be used.
     ///
-    /// [`None`] if the [`ComputeBackend`] doesn't support it, or if using the default image.
+    /// [`None`] if the [`ComputeBackend`](crate::traits::ComputeBackend) doesn't support it, or if using the default image.
     pub img: Option<String>,
     /// The profile to use (e.g., "default", "deploy", "gpu")
     /// Can be used to map to a specific Job Definition on the server.
     pub profile: Option<String>,
     /// The queue to use for the job.
     ///
-    /// [`None`] if the [`ComputeBackend`] doesn't support it, or if using the default queue.
+    /// [`None`] if the [`ComputeBackend`](crate::traits::ComputeBackend) doesn't support it, or if using the default queue.
     pub queue: Option<String>,
     /// Command to execute.
     pub cmd: Vec<String>,
@@ -32,7 +32,7 @@ pub struct JobRequest {
     pub tags: HashMap<String, String>,
 }
 
-/// The result of a compute job request on the server's [`ComputeBackend`].
+/// The result of a compute job request on the server's [`ComputeBackend`](crate::traits::ComputeBackend).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct JobResult {
     /// The ID of the compute job.
