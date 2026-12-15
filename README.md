@@ -308,6 +308,24 @@ curl http://localhost:3000/assets/{hash} --output test_down.png
 
 Pull requests and commits follow [Conventional Commits](https://www.conventionalcommits.org/) (enforced in CI and used by [`release-plz`](https://release-plz.dev/) for automatic versioning and changelog generation).
 
+### Development
+
+Local CI tasks are managed with [`cargo-make`](https://github.com/sagiegurari/cargo-make) and [`cargo-nextest`](https://nexte.st/) (see [`Makefile.toml`](./Makefile.toml)):
+
+```sh
+cargo install cargo-make cargo-nextest
+```
+
+| Command | Description |
+|---------|-------------|
+| `cargo make ci` | Run the full local CI suite (`fmt-check`, `lint`, `docs`, `examples`, `test`) |
+| `cargo make fmt` | Format all Rust files |
+| `cargo make fmt-check` | Check Rust formatting |
+| `cargo make lint` | Run Clippy across the workspace |
+| `cargo make docs` | Build workspace documentation |
+| `cargo make examples` | Check all workspace examples |
+| `cargo make test` | Run tests with `cargo-nextest` |
+
 ## Notes
 
 Using generics to be able to use native async traits and avoiding `dyn` + `async_trait` or `Box` etc.
