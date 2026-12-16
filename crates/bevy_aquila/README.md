@@ -1,4 +1,5 @@
 ## Bevy Aquila
+
 [![Crates.io](https://img.shields.io/crates/v/bevy_aquila.svg)](https://crates.io/crates/bevy_aquila)
 [![Downloads](https://img.shields.io/crates/d/bevy_aquila.svg)](https://crates.io/crates/bevy_aquila)
 [![Docs](https://docs.rs/bevy_aquila/badge.svg)](https://docs.rs/bevy_aquila/)
@@ -7,6 +8,7 @@
 
 This plugin registers a custom `AssetReader` for the `aquila://` scheme. When a file is requested,
 the plugin:
+
 1. Fetches the `AssetManifest` for the configured version (lazily cached).
 2. Resolves the logical path to a content hash.
 3. Downloads the binary blob from the server.
@@ -25,12 +27,12 @@ App::new()
     })
     .add_plugins(AquilaPlugin);
 ```
+
 ### Compatibility
 
 | bevy | bevy_aquila |
-|---|---|
-| 0.17 | 0.6 - 0.7 |
-| 0.20 | 0.8 |
-
+| ---- | ----------- |
+| 0.17 | 0.6 - 0.7   |
+| 0.20 | 0.8         |
 
 License: MIT OR Apache-2.0

@@ -2,23 +2,23 @@
 name = "aquila_server"
 version = "0.8.2"
 edition = "2024"
-description = "Aquila server"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NicoZweifel/aquila"
+description = "Aquila server"
 
 [dependencies]
-aquila_core = { path = "../aquila_core" , version = "0.8.2" }
+anyhow = { workspace = true }
+aquila_core = { path = "../aquila_core", version = "0.8.2" }
 axum = { workspace = true, features = ["macros", "ws"] }
-anyhow = {workspace=true}
-bytes = {workspace=true}
-hex = {workspace = true}
-sha2 ={workspace = true}
-serde_json = {workspace = true}
-serde = {workspace = true}
-futures = {workspace = true}
-tokio = { workspace = true, features = ["macros"] }
-tracing ={workspace = true}
-jsonwebtoken = { version = "12.0", features = ["rust_crypto"] }
-tower-http = { version = "0.7", features = ["trace"] }
+bytes = { workspace = true }
 form_urlencoded = "1.2.3"
+futures = { workspace = true }
+hex = { workspace = true }
+jsonwebtoken = { version = "12.0", features = ["rust_crypto"] }
 secrecy = "0.10.3"
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true, features = ["macros"] }
+tower-http = { version = "0.7", features = ["trace"] }
+tracing = { workspace = true }

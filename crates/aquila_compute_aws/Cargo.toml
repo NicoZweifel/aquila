@@ -2,16 +2,16 @@
 name = "aquila_compute_aws"
 version = "0.8.2"
 edition = "2024"
-description = "AWS Batch compute backend for the aquila server"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NicoZweifel/aquila"
+description = "AWS Batch compute backend for the aquila server"
 
 [dependencies]
-aws-sdk-batch = { version = "1.142", default-features = false, features = ["default-https-client", "rt-tokio"] }
-aws-sdk-cloudwatchlogs = { version = "1.167", default-features = false, features = ["default-https-client", "rt-tokio"] }
 aquila_core = { path = "../aquila_core", version = "0.8.2" }
 aws-config = { workspace = true }
+aws-sdk-batch = { version = "1.142", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-sdk-cloudwatchlogs = { version = "1.167", default-features = false, features = ["default-https-client", "rt-tokio"] }
 futures = { workspace = true }
+jiff = { workspace = true }
 tokio = { workspace = true, features = ["time"] }
 uuid = { workspace = true }
-jiff = { workspace = true }

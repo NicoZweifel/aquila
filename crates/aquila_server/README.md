@@ -1,4 +1,5 @@
 ## Aquila Server
+
 [![Crates.io](https://img.shields.io/crates/v/aquila_server.svg)](https://crates.io/crates/aquila_server)
 [![Downloads](https://img.shields.io/crates/d/aquila_server.svg)](https://crates.io/crates/bevy_aquila)
 [![Docs](https://docs.rs/aquila_server/badge.svg)](https://docs.rs/aquila_server/)
@@ -13,9 +14,9 @@ to serve assets.
 Enforces a scoped permission system. Authentication providers must grant
 the following scopes in their `User` object:
 
-* **`read`**: to download assets, fetch manifests.
-* **`write`**: to upload assets, publish manifests.
-* **`admin`**: Full access.
+- **`read`**: to download assets, fetch manifests.
+- **`write`**: to upload assets, publish manifests.
+- **`admin`**: Full access.
 
 ### Example
 

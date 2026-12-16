@@ -2,30 +2,30 @@
 name = "aquila"
 version = "0.8.2"
 edition = "2024"
-description = "A modular asset server with support for oauth and multiple file backends, meant for serving game assets but could probably be used for other things too."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NicoZweifel/aquila"
+description = "A modular asset server with support for oauth and multiple file backends, meant for serving game assets but could probably be used for other things too."
 
 [workspace]
 resolver = "3"
 members = [".", "crates/*", "examples/*"]
 
 [workspace.dependencies]
-tokio = { version = "1.54", default-features = false }
-serde = { version = "1.0", features = ["derive"] }
-futures = "0.3"
-serde_json = "1.0"
-jiff = { version = "1.0", default-features = false, features = ["std", "serde"] }
-bytes = "1.12"
 anyhow = "1.0"
-tracing = "0.1"
-sha2 = "0.11"
-hex = "0.4"
-axum = "0.8"
-reqwest = { version = "0.13", features = ["json"] }
-uuid = { version = "1.29", features = ["v4"] }
 aws-config = "1.13"
 aws-sdk-s3 = { version = "1.162", default-features = false, features = ["sigv4a", "http-1x", "default-https-client", "rt-tokio"] }
+axum = "0.8"
+bytes = "1.12"
+futures = "0.3"
+hex = "0.4"
+jiff = { version = "1.0", default-features = false, features = ["std", "serde"] }
+reqwest = { version = "0.13", features = ["json"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+tokio = { version = "1.54", default-features = false }
+tracing = "0.1"
+uuid = { version = "1.29", features = ["v4"] }
 
 [features]
 default = []
@@ -44,29 +44,29 @@ docker = ["dep:aquila_compute_docker"]
 aws = ["dep:aquila_compute_aws"]
 
 [dependencies]
-aquila_core = { path = "crates/aquila_core", version = "0.8.2" }
-aquila_server = { path = "crates/aquila_server", version = "0.8.2", optional = true }
-aquila_client = { path = "crates/aquila_client", version = "0.8.2", optional = true }
-aquila_fs = { path = "crates/aquila_fs", version = "0.8.2", optional = true }
-aquila_s3 = { path = "crates/aquila_s3", version = "0.8.2", optional = true }
-aquila_opendal = { path = "crates/aquila_opendal", version = "0.8.2", optional = true }
-aquila_auth_mock = { path = "crates/aquila_auth_mock", version = "0.8.2", optional = true }
 aquila_auth_github = { path = "crates/aquila_auth_github", version = "0.8.2", optional = true }
+aquila_auth_mock = { path = "crates/aquila_auth_mock", version = "0.8.2", optional = true }
+aquila_client = { path = "crates/aquila_client", version = "0.8.2", optional = true }
 aquila_compute_aws = { path = "crates/aquila_compute_aws", version = "0.8.2", optional = true }
 aquila_compute_docker = { path = "crates/aquila_compute_docker", version = "0.8.2", optional = true }
+aquila_core = { path = "crates/aquila_core", version = "0.8.2" }
+aquila_fs = { path = "crates/aquila_fs", version = "0.8.2", optional = true }
+aquila_opendal = { path = "crates/aquila_opendal", version = "0.8.2", optional = true }
+aquila_s3 = { path = "crates/aquila_s3", version = "0.8.2", optional = true }
+aquila_server = { path = "crates/aquila_server", version = "0.8.2", optional = true }
 
 [dev-dependencies]
-bevy = { version = "0.20", default-features = false, features = ["default_app", "2d_bevy_render", "std", "bevy_winit", "multi_threaded", "x11"] }
-bevy_aquila = { path = "crates/bevy_aquila" }
-axum = { workspace = true }
-tokio = { workspace = true, features = ["fs", "macros", "net", "rt-multi-thread"] }
-jiff = { workspace = true }
 anyhow = { workspace = true }
-opendal = { version = "0.60" }
-tracing-subscriber = "0.3"
 aws-config = { workspace = true }
 aws-sdk-s3 = { workspace = true }
+axum = { workspace = true }
+bevy = { version = "0.20", default-features = false, features = ["default_app", "2d_bevy_render", "std", "bevy_winit", "multi_threaded", "x11"] }
+bevy_aquila = { path = "crates/bevy_aquila" }
+jiff = { workspace = true }
+opendal = { version = "0.60" }
 secrecy = "0.10.3"
+tokio = { workspace = true, features = ["fs", "macros", "net", "rt-multi-thread"] }
+tracing-subscriber = "0.3"
 
 [[example]]
 name = "simple_server"
@@ -95,7 +95,3 @@ required-features = ["server", "fs", "mock_auth", "docker"]
 [[example]]
 name = "aws_server"
 required-features = ["server", "s3", "aws", "mock_auth"]
-
-
-
-

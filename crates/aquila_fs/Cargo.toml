@@ -2,12 +2,12 @@
 name = "aquila_fs"
 version = "0.8.2"
 edition = "2024"
-description = "Aquila server file system file backend implementation"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NicoZweifel/aquila"
+description = "Aquila server file system file backend implementation"
 
 [dependencies]
 aquila_core = { path = "../aquila_core", version = "0.8.2" }
-futures = { workspace = true }
 bytes = { workspace = true }
+futures = { workspace = true }
 tokio = { workspace = true, features = ["fs", "io-util"] }

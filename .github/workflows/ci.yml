@@ -53,7 +53,6 @@ jobs:
   fmt:
     name: Format
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -68,8 +67,13 @@ jobs:
         with:
           components: rustfmt
 
+      - name: Install cargo-make & dprint
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        with:
+          tool: cargo-make,dprint
+
       - name: Check formatting
-        run: cargo fmt --all -- --check
+        run: cargo make fmt-check
 
   clippy:
     name: Clippy

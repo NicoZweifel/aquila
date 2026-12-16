@@ -2,18 +2,17 @@
 name = "aquila_s3"
 version = "0.8.2"
 edition = "2024"
-description = "Aquila server s3 file backend implementation"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NicoZweifel/aquila"
+description = "Aquila server s3 file backend implementation"
 
 [dependencies]
-aquila_core = { path = "../aquila_core" , version = "0.8.2" }
+aquila_core = { path = "../aquila_core", version = "0.8.2" }
 aws-sdk-s3 = { workspace = true }
-hyper = { version = "1.13" }
-http-body-util = "0.1"
 bytes = { workspace = true }
 futures = { workspace = true }
-tracing = { workspace = true }
+http-body-util = "0.1"
+hyper = { version = "1.13" }
 tokio = { workspace = true, features = ["rt", "sync"] }
 tokio-stream = "0.1.19"
-
+tracing = { workspace = true }

@@ -2,23 +2,23 @@
 name = "aquila_cli"
 version = "0.8.2"
 edition = "2024"
-description = "Aquila server CLI"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NicoZweifel/aquila"
+description = "Aquila server CLI"
 
 [[bin]]
 name = "aquila"
 path = "src/main.rs"
 
 [dependencies]
+anyhow = { workspace = true }
 aquila_client = { path = "../aquila_client", version = "0.8.2" }
 aquila_core = { path = "../aquila_core", version = "0.8.2" }
 clap = { version = "4.6", features = ["derive", "env"] }
-tokio = { workspace = true, features = ["fs", "macros", "rt-multi-thread"] }
-anyhow = { workspace = true }
 jiff = { workspace = true }
-serde_json = { workspace = true }
+mime_guess = "2.0"
 rand = "0.10"
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["fs", "macros", "rt-multi-thread"] }
 walkdir = "3.0"
 whoami = "2.1"
-mime_guess = "2.0"
