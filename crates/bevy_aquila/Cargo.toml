@@ -2,16 +2,16 @@
 name = "bevy_aquila"
 version = "0.8.2"
 edition = "2024"
-description = "Aquila server bevy plugin"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NicoZweifel/aquila"
+description = "Aquila server bevy plugin"
 
 [dependencies]
 aquila_client = { path = "../aquila_client", version = "0.8.2" }
-aquila_core = { path = "../aquila_core" , version = "0.8.2" }
+aquila_core = { path = "../aquila_core", version = "0.8.2" }
+bevy_app = { version = "0.20" }
 bevy_asset = { version = "0.20" }
 bevy_ecs = { version = "0.20" }
-bevy_app = { version = "0.20" }
 bevy_reflect = { version = "0.20" }
 futures-lite = "2.0"
 tokio = { workspace = true, features = ["net", "rt-multi-thread", "sync", "time"] }

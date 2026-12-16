@@ -2,15 +2,14 @@
 name = "aquila_auth_github"
 version = "0.8.2"
 edition = "2024"
-description = "Aquila server github auth provider implementation"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NicoZweifel/aquila"
+description = "Aquila server github auth provider implementation"
 
 [dependencies]
-aquila_core = { path = "../aquila_core" , version = "0.8.2" }
+aquila_core = { path = "../aquila_core", version = "0.8.2" }
+hex = { workspace = true }
 reqwest = { workspace = true, features = ["form"] }
+secrecy = "0.10.3"
 serde = { workspace = true }
 sha2 = { workspace = true }
-hex = { workspace = true }
-secrecy = "0.10.3"
-
