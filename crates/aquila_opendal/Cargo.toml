@@ -1,13 +1,13 @@
 [package]
 name = "aquila_opendal"
-version = "0.8.2"
+version = "0.8.3"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NicoZweifel/aquila"
 description = "Aquila server opendal file backend implementation"
 
 [dependencies]
-aquila_core = { path = "../aquila_core", version = "0.8.2" }
+aquila_core = { path = "../aquila_core", version = "0.8.3" }
 bytes = { workspace = true }
 futures = { workspace = true }
 opendal = { version = "0.60", features = ["services-s3", "services-fs", "services-gcs", "services-azblob"] }
