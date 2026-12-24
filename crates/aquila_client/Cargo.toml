@@ -1,13 +1,13 @@
 [package]
 name = "aquila_client"
-version = "0.8.2"
+version = "0.8.3"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NicoZweifel/aquila"
 description = "Aquila server client"
 
 [dependencies]
-aquila_core = { path = "../aquila_core", version = "0.8.2" }
+aquila_core = { path = "../aquila_core", version = "0.8.3" }
 futures-util = "0.3"
 hex = { workspace = true }
 reqwest = { workspace = true, features = ["stream", "query"] }
